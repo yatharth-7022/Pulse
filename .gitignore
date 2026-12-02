@@ -6,6 +6,9 @@ dist
 dist-ssr
 *.tsbuildinfo
 
+# Generated Prisma Client (rebuilt by `prisma generate`)
+backend/src/generated
+
 # Environment (commit only the .env.example files)
 .env
 .env.*

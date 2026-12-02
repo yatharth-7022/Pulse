@@ -7,6 +7,7 @@ export interface Env {
   nodeEnv: NodeEnv;
   port: number;
   corsOrigins: string[];
+  databaseUrl: string;
 }
 
 function parseNodeEnv(value: string | undefined): NodeEnv {
@@ -28,6 +29,23 @@ function parsePort(value: string | undefined): number {
   return port;
 }
 
+function parseDatabaseUrl(value: string | undefined): string {
+  if (!value?.trim()) {
+    throw new Error('Missing required env var DATABASE_URL');
+  }
+  // Never echo the value: it contains credentials.
+  let protocol: string;
+  try {
+    protocol = new URL(value).protocol;
+  } catch {
+    throw new Error('Invalid DATABASE_URL. Expected a PostgreSQL connection string');
+  }
+  if (protocol !== 'postgresql:' && protocol !== 'postgres:') {
+    throw new Error('Invalid DATABASE_URL. Expected a postgresql:// connection string');
+  }
+  return value;
+}
+
 function parseList(value: string | undefined, fallback: string): string[] {
   return (value ?? fallback)
     .split(',')
@@ -39,4 +57,5 @@ export const env: Env = {
   nodeEnv: parseNodeEnv(process.env.NODE_ENV),
   port: parsePort(process.env.PORT),
   corsOrigins: parseList(process.env.CORS_ORIGIN, 'http://localhost:5173'),
+  databaseUrl: parseDatabaseUrl(process.env.DATABASE_URL),
 };

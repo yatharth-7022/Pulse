@@ -41,6 +41,34 @@ curl http://localhost:4000/health
 
 Production backend: `npm run build -w backend && npm run start -w backend`.
 
+## Database (Prisma 7 + PostgreSQL)
+
+Backend uses [Prisma ORM](https://www.prisma.io/docs) with the `pg` driver adapter.
+
+| File                              | Purpose                                                    |
+| --------------------------------- | ---------------------------------------------------------- |
+| `backend/prisma/schema.prisma`    | Models and generator config (no models yet)                |
+| `backend/prisma.config.ts`        | Schema path, migrations path, `DATABASE_URL` for the CLI   |
+| `backend/src/lib/prisma.ts`       | Shared `prisma` client instance (import this in routes)    |
+| `backend/src/generated/prisma`    | Generated client. Git-ignored, rebuilt by `prisma generate` |
+
+Set `DATABASE_URL` in `backend/.env` (see `.env.example`), then:
+
+| Command (run from repo root)                              | What it does                         |
+| --------------------------------------------------------- | ------------------------------------ |
+| `npm run prisma:generate -w backend`                      | Regenerate the client                |
+| `npm run prisma:migrate -w backend -- --name <name>`      | Create and apply a dev migration     |
+| `npm run prisma:deploy -w backend`                        | Apply migrations (CI / production)   |
+| `npm run prisma:studio -w backend`                        | Open Prisma Studio                   |
+
+`dev`, `build` and `typecheck` run `prisma generate` automatically first.
+
+```ts
+import { prisma } from './lib/prisma.js';
+
+const users = await prisma.user.findMany(); // once a `User` model exists
+```
+
 ## Environment variables
 
 Real `.env` files are git-ignored; only `.env.example` files are committed.
@@ -52,6 +80,7 @@ Real `.env` files are git-ignored; only `.env.example` files are committed.
 | `NODE_ENV`    | `development`           | `development`, `test` or `production`  |
 | `PORT`        | `4000`                  | Integer 1-65535                        |
 | `CORS_ORIGIN` | `http://localhost:5173` | Comma-separated list of allowed origins |
+| `DATABASE_URL` | none (required)        | PostgreSQL connection string used by Prisma |
 
 **`frontend/.env`** (only `VITE_`-prefixed vars reach the browser; read via `frontend/src/config/env.ts`)
 
